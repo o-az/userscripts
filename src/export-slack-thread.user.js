@@ -342,7 +342,7 @@
     // Top-level rich text sections (skip nested ones)
     for (const section of el.querySelectorAll('.p-rich_text_section')) {
       if (nested.has(section)) continue
-      const text = /** @type {HTMLElement} */ (section).innerText?.trim()
+      const text = /** @type {HTMLElement} */ (section).textContent?.trim()
       if (text) parts.push(text)
     }
 
@@ -350,20 +350,20 @@
     for (const code of el.querySelectorAll(
       '.p-rich_text_block pre, .p-code_block code',
     )) {
-      const text = /** @type {HTMLElement} */ (code).innerText?.trim()
+      const text = /** @type {HTMLElement} */ (code).textContent?.trim()
       if (text) parts.push('```\n' + text + '\n```')
     }
 
     // Blockquotes
     for (const quote of el.querySelectorAll('.p-rich_text_block blockquote')) {
-      const text = /** @type {HTMLElement} */ (quote).innerText?.trim()
+      const text = /** @type {HTMLElement} */ (quote).textContent?.trim()
       if (text) parts.push('> ' + text)
     }
 
     // Lists
     for (const list of el.querySelectorAll('.p-rich_text_list')) {
       for (const item of list.querySelectorAll('.p-rich_text_section')) {
-        const text = /** @type {HTMLElement} */ (item).innerText?.trim()
+        const text = /** @type {HTMLElement} */ (item).textContent?.trim()
         if (text) parts.push('• ' + text)
       }
     }
@@ -372,7 +372,9 @@
     if (parts.length === 0) {
       const messageText = el.querySelector('[data-qa="message-text"]')
       if (messageText) {
-        const text = /** @type {HTMLElement} */ (messageText).innerText?.trim()
+        const text = /** @type {HTMLElement} */ (
+          messageText
+        ).textContent?.trim()
         if (text) parts.push(text)
       }
     }
@@ -382,7 +384,7 @@
       '[data-qa="attachment"], .c-message_attachment',
     )
     for (const att of attachments) {
-      const text = /** @type {HTMLElement} */ (att).innerText?.trim()
+      const text = /** @type {HTMLElement} */ (att).textContent?.trim()
       if (text) parts.push('[Attachment] ' + text)
     }
 

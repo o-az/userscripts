@@ -308,7 +308,7 @@
    */
   function getElementText(element) {
     const htmlElement = /** @type {HTMLElement} */ (element)
-    return (htmlElement.innerText || element.textContent || '').trim()
+    return (htmlElement.textContent || element.textContent || '').trim()
   }
 
   /**
@@ -352,7 +352,7 @@
       )
       if (resourceChip) {
         const toolName = resourceChip.querySelector('a')?.textContent?.trim()
-        const toolContent = resourceChip.innerText?.trim()
+        const toolContent = resourceChip.textContent?.trim()
         return toolName ? `[Tool: ${toolName}]\n${toolContent}` : toolContent
       }
     }

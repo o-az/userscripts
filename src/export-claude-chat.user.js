@@ -204,7 +204,7 @@
 
   /** @param {Element} element */
   function readText(element) {
-    return /** @type {HTMLElement} */ (element).innerText?.trim() ?? ''
+    return /** @type {HTMLElement} */ (element).textContent?.trim() ?? ''
   }
 
   /** @param {Element} messageElement */
