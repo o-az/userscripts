@@ -71,6 +71,10 @@
       #${OPEN_PDF_BUTTON_ID} {
         bottom: 70px;
       }
+      /* Same spot as the menu: step aside while it is open so every row stays clickable */
+      #${MENU_ID}.visible ~ #${OPEN_PDF_BUTTON_ID} {
+        display: none;
+      }
       #${EXPORT_BUTTON_ID}:hover, #${OPEN_PDF_BUTTON_ID}:hover {
         background: #ffffff;
         transform: translateY(-2px);
