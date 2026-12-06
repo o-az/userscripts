@@ -2,6 +2,12 @@
 
 ## Available userscripts
 
+### [URL Redirector](/src/url-redirector.user.js)
+[[greasyfork](https://greasyfork.org/en/scripts/TODO)] - 
+[one-click-install](https://github.com/o-az/userscripts/blob/main/src/url-redirector.user.js?raw=true)
+
+Redirect configured origins while preserving path, query string, hash, and `?noredirect` bypasses. Configure via a menu dialog invoked through userscript menu.
+
 ### [Slack Multi-Emoji Upload](/src/slack-multi-emoji-upload.user.js)
 [[greasyfork](https://greasyfork.org/en/scripts/574905-slack-multi-emoji-upload)] - 
 [one-click-install](https://github.com/o-az/userscripts/blob/main/src/slack-multi-emoji-upload.user.js?raw=true)
