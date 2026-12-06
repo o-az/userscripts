@@ -39,7 +39,8 @@
         "noUselessConstructor": "off"
       },
       "performance": {
-        "noDelete": "off"
+        "noDelete": "off",
+        "useDomNodeTextContent": "off"
       },
       "correctness": {
         "noUnusedVariables": "off"

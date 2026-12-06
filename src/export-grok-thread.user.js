@@ -30,6 +30,7 @@
   const EXPORT_BUTTON_ID = 'export-grok-thread-btn'
   const STYLE_ID = 'export-grok-thread-styles'
   const MENU_ID = 'export-grok-menu'
+  const OPEN_PDF_BUTTON_ID = 'export-grok-open-pdf-btn'
 
   /** @param {string} str */
   function escapeHtml(str) {
@@ -47,7 +48,7 @@
     const styles = document.createElement('style')
     styles.id = STYLE_ID
     styles.textContent = /* css */ `
-      #${EXPORT_BUTTON_ID} {
+      #${EXPORT_BUTTON_ID}, #${OPEN_PDF_BUTTON_ID} {
         position: fixed;
         bottom: 20px;
         right: 20px;
@@ -67,7 +68,10 @@
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
         transition: all 0.2s ease;
       }
-      #${EXPORT_BUTTON_ID}:hover {
+      #${OPEN_PDF_BUTTON_ID} {
+        bottom: 70px;
+      }
+      #${EXPORT_BUTTON_ID}:hover, #${OPEN_PDF_BUTTON_ID}:hover {
         background: #ffffff;
         transform: translateY(-2px);
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
@@ -220,9 +224,11 @@
 
   /** @typedef {{role: 'You' | 'Grok', content: string}} Message */
 
+  // innerText, not textContent: grok.com's markup has no whitespace between blocks,
+  // so textContent runs paragraphs, list items and <br> lines together.
   /** @param {Element} element */
   function readText(element) {
-    return /** @type {HTMLElement} */ (element).textContent?.trim() ?? ''
+    return /** @type {HTMLElement} */ (element).innerText?.trim() ?? ''
   }
 
   /**
@@ -348,18 +354,24 @@
     return title || 'Grok Chat'
   }
 
+  /** @typedef {{title: string, url: string, exportedAt: string, messages: Message[]}} ChatData */
+
+  /** @returns {Promise<ChatData | null>} null (after telling the user) when there is nothing to export */
   async function extractChatContent() {
+    const messages = await collectMessages()
+    if (messages.length === 0) {
+      alert('No messages found. Open a Grok conversation and try again.')
+      return null
+    }
     return {
       title: getTitle(),
       url: window.location.href,
       exportedAt: new Date().toISOString(),
-      messages: await collectMessages(),
+      messages,
     }
   }
 
-  /**
-   * @param {{title: string, url: string, exportedAt: string, messages: Message[]}} data
-   */
+  /** @param {ChatData} data */
   function formatAsText(data) {
     let output = `${data.title}\n`
     output += `${'='.repeat(data.title.length)}\n\n`
@@ -393,6 +405,7 @@
 
   async function exportAsText() {
     const data = await extractChatContent()
+    if (!data) return
     download(
       formatAsText(data),
       'text/plain;charset=utf-8',
@@ -402,6 +415,7 @@
 
   async function exportAsJSON() {
     const data = await extractChatContent()
+    if (!data) return
     download(
       JSON.stringify(data, null, 2),
       'application/json;charset=utf-8',
@@ -433,15 +447,44 @@
     // Collect before opening the print window: once it takes focus this tab is in
     // the background and the virtualized transcript stops rendering rows.
     const data = await extractChatContent()
-    const fileBaseName = getExportFileBaseName(data.title)
+    if (!data) return
+    const html = buildPrintHtml(data)
 
+    // A long scan can outlast the click's popup permission (transient user
+    // activation), so a blocked window gets a fresh click from an in-page button.
+    if (!openPrintWindow(html)) showOpenPdfButton(html)
+  }
+
+  /** @param {string} html */
+  function openPrintWindow(html) {
     const printWindow = window.open('', '_blank')
-    if (!printWindow) {
-      alert('Please allow popups to export as PDF')
-      return
-    }
+    if (!printWindow) return false
+    printWindow.document.write(html)
+    printWindow.document.close()
+    return true
+  }
 
-    printWindow.document.write(/* html */ `
+  /** @param {string} html */
+  function showOpenPdfButton(html) {
+    document.getElementById(OPEN_PDF_BUTTON_ID)?.remove()
+
+    const button = document.createElement('button')
+    button.id = OPEN_PDF_BUTTON_ID
+    button.textContent = '📑 Open PDF'
+    button.onclick = () => {
+      if (!openPrintWindow(html)) {
+        alert('Please allow popups to export as PDF')
+        return
+      }
+      button.remove()
+    }
+    document.body.appendChild(button)
+  }
+
+  /** @param {ChatData} data */
+  function buildPrintHtml(data) {
+    const fileBaseName = getExportFileBaseName(data.title)
+    return /* html */ `
       <!DOCTYPE html>
       <html>
       <head>
@@ -527,8 +570,7 @@
           .join('')}
       </body>
       </html>
-    `)
-    printWindow.document.close()
+    `
   }
 
   // Initialize

@@ -64,7 +64,7 @@
   function getElementText(element) {
     if (!element) return ''
     const htmlElement = /** @type {HTMLElement} */ (element)
-    return normalizeText(htmlElement.textContent || htmlElement.textContent)
+    return normalizeText(htmlElement.innerText || htmlElement.textContent)
   }
 
   /** @param {ParentNode} root */
