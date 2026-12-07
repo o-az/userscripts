@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Export Slack Thread
 // @namespace    https://app.slack.com/
-// @version      1.1
+// @version      1.2
 // @description  Export open Slack thread panels as TXT, JSON, or printable PDF, with optional privacy mode anonymization.
 // @author       https://github.com/o-az
 // @match        *://app.slack.com/*
@@ -290,6 +290,20 @@
   }
 
   /**
+   * Rendered text of an element, without icon-font glyphs (Unicode Private Use
+   * Area), which are never message text.
+   *
+   * @param {Element} element
+   */
+  function readText(element) {
+    return (
+      /** @type {HTMLElement} */ (element).innerText
+        ?.replace(/[-]/g, '')
+        .trim() ?? ''
+    )
+  }
+
+  /**
    * Parse a single message container element.
    * @param {Element} el - element with data-qa="message_container"
    * @param {string | null} lastSender - previous sender (for compact/adjacent messages)
@@ -342,7 +356,7 @@
     // Top-level rich text sections (skip nested ones)
     for (const section of el.querySelectorAll('.p-rich_text_section')) {
       if (nested.has(section)) continue
-      const text = /** @type {HTMLElement} */ (section).innerText?.trim()
+      const text = readText(section)
       if (text) parts.push(text)
     }
 
@@ -350,20 +364,20 @@
     for (const code of el.querySelectorAll(
       '.p-rich_text_block pre, .p-code_block code',
     )) {
-      const text = /** @type {HTMLElement} */ (code).innerText?.trim()
+      const text = readText(code)
       if (text) parts.push('```\n' + text + '\n```')
     }
 
     // Blockquotes
     for (const quote of el.querySelectorAll('.p-rich_text_block blockquote')) {
-      const text = /** @type {HTMLElement} */ (quote).innerText?.trim()
+      const text = readText(quote)
       if (text) parts.push('> ' + text)
     }
 
     // Lists
     for (const list of el.querySelectorAll('.p-rich_text_list')) {
       for (const item of list.querySelectorAll('.p-rich_text_section')) {
-        const text = /** @type {HTMLElement} */ (item).innerText?.trim()
+        const text = readText(item)
         if (text) parts.push('• ' + text)
       }
     }
@@ -372,7 +386,7 @@
     if (parts.length === 0) {
       const messageText = el.querySelector('[data-qa="message-text"]')
       if (messageText) {
-        const text = /** @type {HTMLElement} */ (messageText).innerText?.trim()
+        const text = readText(messageText)
         if (text) parts.push(text)
       }
     }
@@ -382,7 +396,7 @@
       '[data-qa="attachment"], .c-message_attachment',
     )
     for (const att of attachments) {
-      const text = /** @type {HTMLElement} */ (att).innerText?.trim()
+      const text = readText(att)
       if (text) parts.push('[Attachment] ' + text)
     }
 

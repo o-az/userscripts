@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Export Grok Thread
 // @namespace    https://grok.com/
-// @version      1.0
+// @version      1.1
 // @description  Export Grok conversations as TXT, JSON, or printable PDF from a floating in-page menu.
 // @author       https://github.com/o-az
 // @match        *://grok.com/*
@@ -232,7 +232,12 @@
   // so textContent runs paragraphs, list items and <br> lines together.
   /** @param {Element} element */
   function readText(element) {
-    return /** @type {HTMLElement} */ (element).innerText?.trim() ?? ''
+    // Icon-font glyphs (Unicode Private Use Area) are never message text.
+    return (
+      /** @type {HTMLElement} */ (element).innerText
+        ?.replace(/[-]/g, '')
+        .trim() ?? ''
+    )
   }
 
   /**

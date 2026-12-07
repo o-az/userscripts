@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Export Amp Thread
 // @namespace    https://ampcode.com/
-// @version      1.4
+// @version      1.5
 // @description  Export Amp threads as TXT, JSON, or printable PDF from a floating in-page menu.
 // @author       https://github.com/o-az
 // @match        *://ampcode.com/threads/*
@@ -308,7 +308,10 @@
    */
   function getElementText(element) {
     const htmlElement = /** @type {HTMLElement} */ (element)
-    return (htmlElement.innerText || element.textContent || '').trim()
+    // Icon-font glyphs (Unicode Private Use Area) are never message text.
+    return (htmlElement.innerText || element.textContent || '')
+      .replace(/[-]/g, '')
+      .trim()
   }
 
   /**
@@ -352,7 +355,7 @@
       )
       if (resourceChip) {
         const toolName = resourceChip.querySelector('a')?.textContent?.trim()
-        const toolContent = resourceChip.innerText?.trim()
+        const toolContent = getElementText(resourceChip)
         return toolName ? `[Tool: ${toolName}]\n${toolContent}` : toolContent
       }
     }

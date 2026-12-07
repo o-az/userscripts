@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Export ChatGPT Thread
 // @namespace    https://chatgpt.com/
-// @version      1.1
+// @version      1.2
 // @description  Export ChatGPT conversations as TXT, JSON, or printable PDF, including visible reasoning/status blocks when present.
 // @author       https://github.com/o-az
 // @match        *://chatgpt.com/c/*
@@ -53,11 +53,15 @@
 
   /** @param {string | null | undefined} text */
   function normalizeText(text) {
-    return (text || '')
-      .replace(/\u00a0/g, ' ')
-      .replace(/\r\n/g, '\n')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim()
+    return (
+      (text || '')
+        // Icon-font glyphs (Unicode Private Use Area) are never message text.
+        .replace(/[\ue000-\uf8ff]/g, '')
+        .replace(/\u00a0/g, ' ')
+        .replace(/\r\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+    )
   }
 
   /** @param {Element | null} element */
